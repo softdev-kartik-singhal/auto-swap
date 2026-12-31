@@ -7,7 +7,16 @@
     "doc": "docs"
   },
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "test": "node --test *.test.js",
+    "setup": "node server.js --setup",
+    "start": "node server.js",
+    "dev": "npm run build && node server.js",
+    "demo:reset": "node server.js --reset",
+    "build": "node build.js",
+    "lint": "prettier --check \"*.js\" \"*.jsx\" \"*.css\"",
+    "typecheck": "tsc -p tsconfig.json",
+    "test:e2e": "node browser.js",
+    "benchmark": "node benchmark.js"
   },
   "repository": {
     "type": "git",
