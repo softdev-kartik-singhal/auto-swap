@@ -1,0 +1,38 @@
+{
+  "name": "autoswap",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "directories": {
+    "doc": "docs"
+  },
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/softdev-kartik-singhal/auto-swap.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "bugs": {
+    "url": "https://github.com/softdev-kartik-singhal/auto-swap/issues"
+  },
+  "homepage": "https://github.com/softdev-kartik-singhal/auto-swap#readme",
+  "type": "module",
+  "dependencies": {
+    "@types/node": "^26.6.12",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@zxing/browser": "^0.2.1",
+    "esbuild": "^0.28.2",
+    "lucide-react": "^1.98.0",
+    "playwright": "^1.66.1",
+    "prettier": "^3.10.3",
+    "qrcode": "^1.5.4",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "typescript": "^7.1.2"
+  }
+}
