@@ -1,8 +1,8 @@
 {
   "name": "autoswap",
   "version": "1.0.0",
-  "description": "",
-  "main": "index.js",
+  "description": "Local battery exchange and journey simulation for Gwalior",
+  "main": "server.js",
   "directories": {
     "doc": "docs"
   },
@@ -13,10 +13,11 @@
     "dev": "npm run build && node server.js",
     "demo:reset": "node server.js --reset",
     "build": "node build.js",
-    "lint": "prettier --check \"*.js\" \"*.jsx\" \"*.css\"",
+    "lint": "eslint . && prettier --check \"*.js\" \"*.jsx\" \"*.css\"",
     "typecheck": "tsc -p tsconfig.json",
     "test:e2e": "node browser.js",
-    "benchmark": "node benchmark.js"
+    "benchmark": "node benchmark.js",
+    "generate": "node generate.js"
   },
   "repository": {
     "type": "git",
@@ -34,7 +35,8 @@
     "@types/node": "^26.6.12",
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
-    "@zxing/browser": "^0.2.1",
+    "@zxing/browser": "^0.1.5",
+    "@zxing/library": "^0.21.3",
     "esbuild": "^0.28.2",
     "lucide-react": "^1.98.0",
     "playwright": "^1.66.1",
@@ -43,5 +45,11 @@
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "typescript": "^7.1.2"
-  }
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "eslint": "^10.17.0",
+    "globals": "^17.15.1"
+  },
+  "private": true
 }

@@ -10,12 +10,16 @@ export const defaults = {
   compatible: 40,
   demand: 70,
 };
-export function replay(c, stock, first) {
+export function replay(c, stock, first, longTrip = false) {
   const rand = rng(c.seed),
     events = [];
   for (let i = 0; i < c.arrivals; i++) {
     const min = 5 + Math.floor(((c.horizon - 5) * i) / c.arrivals);
     const specialist = rand() * 100 < c.mix;
+    if (longTrip && !i) {
+      events.push({ min, family: "Flex", wh: 5250 });
+      continue;
+    }
     if (i && rand() * 100 < c.faults)
       events.push({ min, fault: stock[Math.floor(rand() * stock.length)].id });
     events.push({

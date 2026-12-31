@@ -35,6 +35,7 @@ function release(s, why) {
 }
 function tick(s, sec) {
   const end = s.time + sec;
+  s.time = end;
   for (const p of s.packs) {
     if (!p.freeze) p.at = end;
     if (p.state === "Held" && !p.owner && p.until <= end) {
@@ -60,7 +61,7 @@ function tick(s, sec) {
       p.target = p.rated;
       p.state = "Charging";
     }
-    if (p.state === "Charging" && p.until <= end) {
+    if (p.state === "Charging" && p.until <= end && !p.fault) {
       p.wh = p.override = p.target;
       p.soc = 100;
       p.state = "Ready";
@@ -69,7 +70,7 @@ function tick(s, sec) {
       log(s, p.id + " charge complete");
     }
   }
-  s.time = end;
+
   if (s.installed && !s.installed.freeze) s.installed.at = end;
   if (s.travel && end >= s.travel.arrive) {
     const l = s.travel;
@@ -147,7 +148,8 @@ function view(s) {
   const start = performance.now(),
     decision = s.done || s.travel ? null : decide(s, s.timeout ? 0 : Infinity),
     net = network(s);
-  const { history, ...state } = s;
+  const state = { ...s };
+  delete state.history;
   cache = {
     ...state,
     decision,
@@ -157,7 +159,11 @@ function view(s) {
     latency: performance.now() - start,
     demo,
   };
-  if (decision?.reason === "SIM_TIMEOUT") log(s, "SIM_TIMEOUT • best fit");
+  if (
+    decision?.reason === "SIM_TIMEOUT" &&
+    s.events[0]?.message !== "SIM_TIMEOUT • best fit"
+  )
+    log(s, "SIM_TIMEOUT • best fit");
   db.prepare("INSERT OR IGNORE INTO snapshots VALUES(?,?)").run(
     s.version,
     json(cache),
@@ -170,7 +176,14 @@ function action(s, b) {
   if (op === "swap" && b.hold && b.hold === s.expired)
     check(false, "Hold expired", 410);
   check(
-    b.version === s.version && b.station === s.station && b.driver === s.driver,
+    (b.version === s.version ||
+      (s.running &&
+        Number.isInteger(b.version) &&
+        b.version >= s.lastAction &&
+        b.version < s.version &&
+        ["clock", "cancel"].includes(op))) &&
+      b.station === s.station &&
+      b.driver === s.driver,
     "State changed. Review the refreshed station.",
     409,
   );
@@ -197,6 +210,7 @@ function action(s, b) {
   const p = find(s, id),
     d = view(s).decision;
   s.version++;
+  s.lastAction = s.version;
   switch (op) {
     case "reset":
       check(["D17", "V2", "C150", "W1"].includes(id));
@@ -262,6 +276,7 @@ function action(s, b) {
     case "fault":
       check(p);
       p[op] = !p[op];
+      if (op === "freeze" && !p.freeze) p.at = s.time;
       if (p.fault && p.owner) release(s, "Fault on " + id);
       break;
     case "timeout":
@@ -480,6 +495,21 @@ if (process.argv.includes("--reset")) {
     };
     try {
       if (req.url === "/health") return send({ ok: true });
+      if (req.url === "/v1/replay") {
+        const rows = db
+          .prepare(
+            "SELECT data FROM snapshots WHERE json_array_length(data,'$.decision.ranked')>=2 AND json_extract(data,'$.hold') IS NULL ORDER BY version DESC LIMIT 20",
+          )
+          .all();
+        return send(
+          rows.map((row) => {
+            const { decision, version, name, mix, time, station } = JSON.parse(
+              row.data,
+            );
+            return { decision, version, name, mix, time, station };
+          }),
+        );
+      }
       if (req.url === "/v1/state") return send(transaction(() => view(sync())));
       if (req.url === "/v1/action") {
         check(

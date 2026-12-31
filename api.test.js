@@ -74,3 +74,37 @@ test("drive C150 with two checked windows and three owned exchanges", () =>
     assert.equal(s.done, true);
     assert.equal(s.time, 54600);
   }));
+test("historical replay, stale readings, waiting, expiry and fallback", () =>
+  harness(async ({ url, read, post }) => {
+    let s = await read();
+    const initial = s.version;
+    s = await post(s, "timeout");
+    assert.equal(s.decision.reason, "SIM_TIMEOUT");
+    s = await post(s, "freeze", { id: "B2" });
+    s = await post(s, "clock", { sec: 121 });
+    assert.deepEqual(s.decision.local[1].reasons, ["STALE"]);
+    const archive = await (await fetch(url + "/v1/replay")).json();
+    assert.equal(
+      archive.find((x) => x.version === initial).decision.ranked[0].id,
+      "B2",
+    );
+    s = await post(s, "reset", { id: "W1" });
+    s = await post(s, "offlinePack");
+    assert.equal(s.decision.options.length, 0);
+    s = await post(s, "wait", { role: "Driver" });
+    assert.ok(s.wait);
+    s = await post(s, "reset", { id: "C150" });
+    s = await post(s, "book", { index: 0 });
+    s = await post(s, "swap", {
+      hold: s.hold.id,
+      scanned: "P1",
+      returned: "R3",
+    });
+    s = await post(s, "fault", { id: "P2" });
+    assert.ok(!s.plan);
+    s = await post(s, "clock", { sec: 7800 });
+    assert.equal(s.station, "B");
+    assert.equal(s.trip.m, 85000);
+    assert.equal(s.installed.wh, 1000);
+    assert.equal(s.decision.options.length, 0);
+  }));

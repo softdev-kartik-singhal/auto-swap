@@ -78,7 +78,8 @@ function Scanner({ value, set, label, sample }) {
         );
         if (stop) controls.stop();
       })
-      .catch(() => {
+      .catch((err) => {
+        console.warn(err.message);
         fail("Camera unavailable. Enter the ID manually.");
         toggle(false);
       });
@@ -300,7 +301,13 @@ function App() {
                 </button>
               )}
               {s.events[0]?.message.startsWith("clock") &&
-                s.events[1]?.message.includes("charge complete") && (
+                s.events
+                  .slice(1, 4)
+                  .some(
+                    (e) =>
+                      e.version === s.version &&
+                      e.message.includes("charge complete"),
+                  ) && (
                   <p className="green" role="status">
                     Charging complete · stock updated
                   </p>
@@ -332,10 +339,12 @@ function App() {
                   </div>
                   <div className="slots">
                     {a.packs.map((x) => {
-                      const reasons =
-                          d?.local.find((y) => y.id === x.id)?.reasons || [],
+                      const reasons = dirty
+                          ? []
+                          : d?.local.find((y) => y.id === x.id)?.reasons || [],
                         chosen =
-                          (p?.id === x.id && !s.hold) || s.hold?.pack === x.id,
+                          (p?.id === x.id && !dirty && !s.hold && !s.plan) ||
+                          s.hold?.pack === x.id,
                         Icon = x.fault
                           ? TriangleAlert
                           : x.state === "Charging"
@@ -392,7 +401,7 @@ function App() {
                   {!a.packs.length && <p>No stock here.</p>}
                 </section>
               )}
-              {d && !s.hold && !s.plan && <Evidence {...ctx} />}
+              {!dirty && d && !s.hold && !s.plan && <Evidence {...ctx} />}
             </>
           )}
         </fieldset>
@@ -434,6 +443,14 @@ function Lookup({ s, act, open }) {
         }}
       >
         Load driver
+      </button>
+      <button
+        className="link"
+        onClick={async () => {
+          if (await act("lookup", { id: s.driver })) open("");
+        }}
+      >
+        Sample scan · {s.driver}
       </button>
       <a href="/qr.svg" target="_blank">
         Print D17 QR ↗
@@ -516,7 +533,7 @@ function Trip({ mark, s, act, open, d, driver, hi }) {
           </button>
         )}
       </fieldset>
-      {d && (
+      {d && !changed && (
         <div className="between bottom">
           <small>{d.rate} Wh/km · 20% reserve</small>
           <b>{fmt(d.n)} Wh</b>
@@ -545,6 +562,15 @@ function Result({ s, p, d, act, driver, hi }) {
             <br />
             Issued {r.out} · Returned {r.in}
           </p>
+        )}
+        {s.travel &&
+          s.plan?.map((l) => (
+            <p key={l.id}>
+              Reserved · {l.from} · {l.id} · {time(l.start)}–{time(l.end)}
+            </p>
+          ))}
+        {s.travel && s.travel.to !== "End" && !s.plan && (
+          <p>Future reservations released. Recheck at the next stop.</p>
         )}
         {s.travel ? (
           <h3>
@@ -620,9 +646,13 @@ function Result({ s, p, d, act, driver, hi }) {
           <Network />
           SwapChain ·{" "}
           {s.wait
-            ? "Waitlisted"
+            ? hi
+              ? "प्रतीक्षा सूची"
+              : "Waitlisted"
             : d.options.length
-              ? "Conditional"
+              ? hi
+                ? "संभावित यात्रा"
+                : "Conditional"
               : "No feasible route"}
         </h2>
         {!d.options.length && (
@@ -637,7 +667,9 @@ function Result({ s, p, d, act, driver, hi }) {
             <h3>
               {!i ? "Suggested · " : ""}
               {o.kind === "Wait"
-                ? "Wait locally · estimate only"
+                ? hi
+                  ? "यहीं प्रतीक्षा करें · अनुमान"
+                  : "Wait locally · estimate only"
                 : o.legs.map((l) => l.from).join(" → ") + " → End"}{" "}
               · +{o.minutes} min
             </h3>
@@ -652,13 +684,19 @@ function Result({ s, p, d, act, driver, hi }) {
                 className="primary"
                 onClick={() => act("book", { index: i })}
               >
-                Reserve route <ArrowRight />
+                {hi ? "मार्ग आरक्षित करें" : "Reserve route"} <ArrowRight />
               </button>
             )}
           </div>
         ))}
         <button onClick={() => act("wait")}>
-          {s.wait ? "Leave waitlist" : "Join waitlist"}
+          {s.wait
+            ? hi
+              ? "सूची से हटें"
+              : "Leave waitlist"
+            : hi
+              ? "प्रतीक्षा सूची में जुड़ें"
+              : "Join waitlist"}
         </button>
       </>
     );
@@ -923,7 +961,7 @@ function Operations({ s, act, open }) {
           </select>
         </div>
         <div className="road">
-          {s.roads.map(([a, b, m, sec]) => (
+          {s.roads.map(([a, , m, sec]) => (
             <React.Fragment key={a}>
               <b>{a}</b>
               <span>

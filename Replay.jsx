@@ -20,7 +20,41 @@ const names = [
   "Core + Verse",
   "All engines",
 ];
-export default function Replay({ s, d }) {
+export default function Replay({ s }) {
+  const [archive, setArchive] = useState([]),
+    [version, select] = useState(0);
+  useEffect(() => {
+    fetch("/v1/replay")
+      .then((r) => r.json())
+      .then(setArchive)
+      .catch(() => setArchive([]));
+  }, [s.version]);
+  const snapshot = archive.find((x) => x.version === version) || s;
+  return (
+    <>
+      <label>
+        Replay source{" "}
+        <select value={version} onChange={(e) => select(+e.target.value)}>
+          <option value="0">
+            Live decision · V2 example if fewer than two eligible
+          </option>
+          {archive.map((x) => (
+            <option key={x.version} value={x.version}>
+              v{x.version} · {x.name} · Station {x.station} ·{" "}
+              {new Date(x.time * 1000).toISOString().slice(11, 16)} IST
+            </option>
+          ))}
+        </select>
+      </label>
+      <Comparison
+        s={snapshot}
+        d={snapshot.decision}
+        key={snapshot.name + "-" + snapshot.mix + "-" + version}
+      />
+    </>
+  );
+}
+function Comparison({ s, d }) {
   const [c, update] = useState({ ...defaults, mix: s.mix }),
     [index, choose] = useState(0),
     [step, seek] = useState(0),
@@ -40,7 +74,9 @@ export default function Replay({ s, d }) {
   const ids = live ? d.ranked.map((x) => x.id) : ["S", "L"];
   const first = ids[index] || ids[0],
     other = ids.find((x) => x !== first);
-  const logs = [first, other].map((id) => replay(c, stock, id));
+  const logs = [first, other].map((id) =>
+    replay(c, stock, id, live && s.name === "D17"),
+  );
   const times = [...new Set(logs.flatMap((log) => log.map((x) => x.min)))].sort(
     (a, b) => a - b,
   );
@@ -132,7 +168,7 @@ export default function Replay({ s, d }) {
         <p>
           +{minute} min · Same arrivals and faults.{" "}
           {current[0].served !== current[1].served
-            ? "Different remaining connectors or energy changed service."
+            ? "Compare retained packs below against the same request."
             : "Equal service so far."}
         </p>
         <div className="timelines">
@@ -144,6 +180,15 @@ export default function Replay({ s, d }) {
                 · {current[i].wait} min total
               </p>
               <b>Ready · {current[i].stock.join(", ") || "None"}</b>
+              <small>
+                {stock
+                  .filter((x) => x.id !== [first, other][i])
+                  .map(
+                    (x) =>
+                      x.id + " · " + x.wh + " Wh · " + x.families.join("/"),
+                  )
+                  .join(" | ")}
+              </small>
               {log
                 .filter((x) => x.min <= minute)
                 .map((x) => (

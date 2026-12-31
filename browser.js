@@ -9,6 +9,13 @@ await harness(async ({ url, read }) => {
     const page = await browser.newPage();
     page.setDefaultTimeout(4500);
     const errors = [];
+    page.on("console", (m) => {
+      if (
+        m.type() === "error" &&
+        !m.text().includes("ERR_INTERNET_DISCONNECTED")
+      )
+        errors.push(m.text());
+    });
     page.on("pageerror", (e) => {
       errors.push(e.message);
       console.log(e.message);
@@ -48,6 +55,37 @@ await harness(async ({ url, read }) => {
     await size(1440, 900, "desk");
     await size(1280, 720, "laptop");
     await size(390, 844, "mobile");
+    await page.evaluate(() => {
+      navigator.mediaDevices.getUserMedia = async () => {
+        throw new DOMException("Camera denied", "NotAllowedError");
+      };
+    });
+    await click("Scan ID");
+    await click("Scan Driver ID");
+    await see("Camera unavailable");
+    await click("Sample scan · D17");
+    await page.evaluate(async () => {
+      const canvas = document.createElement("canvas");
+      canvas.width = canvas.height = 480;
+      const qr = new Image();
+      qr.src = "/qr.svg";
+      await qr.decode();
+      const ctx = canvas.getContext("2d");
+      ctx.fillStyle = "#fff";
+      ctx.fillRect(0, 0, 480, 480);
+      ctx.drawImage(qr, 80, 80, 320, 320);
+      setInterval(() => ctx.drawImage(qr, 80, 80, 320, 320), 100);
+      navigator.mediaDevices.getUserMedia = async () =>
+        canvas.captureStream(10);
+    });
+    await click("Scan ID");
+    await click("Scan Driver ID");
+    await page.waitForFunction(
+      () =>
+        document.querySelector('input[aria-label="Driver ID"]')?.value ===
+        "D17",
+    );
+    await click("Load driver");
     await click("Heavy");
     await see("36 Wh short");
     await click("Medium");
@@ -73,6 +111,7 @@ await harness(async ({ url, read }) => {
     await click("Close");
     await see("Hold pack S");
     await click("Replay");
+    await page.locator('[aria-label="First pack"]').waitFor();
     await click("Step");
     await see("+5m");
     await size(390, 844, "replay");
@@ -81,6 +120,11 @@ await harness(async ({ url, read }) => {
     const download = page.waitForEvent("download");
     await click("Export JSON");
     assert.equal((await download).suggestedFilename(), "swapsense.json");
+    await page
+      .locator("select")
+      .filter({ hasText: "Live decision" })
+      .selectOption({ index: 1 });
+    await see("paired futures");
     await click("Operations");
     await size(390, 844, "network");
     await click("Driver");
