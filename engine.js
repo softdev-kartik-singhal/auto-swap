@@ -207,6 +207,7 @@ export function scenarios(s, rows) {
   const rand = rng(s.seed + Math.floor(s.time / 3600)),
     local = s.packs.filter((p) => p.station === s.station);
   return Array.from({ length: 64 }, () => {
+    /** @type {Array<{min:number,family?:string,wh?:number,fault?:string}>} */
     const events = [{ min: 5, family: "Flex", wh: 5250 }];
     for (let i = 1; i < rows.length / 14; i++) {
       const r = rows[Math.floor(rand() * rows.length)];
@@ -237,7 +238,14 @@ export function branch(
     log = [];
   let served = 0,
     wait = 0,
-    port = 0;
+    free = Array(ports).fill(0);
+  if (ports)
+    free[0] = Math.max(
+      0,
+      ...pool
+        .filter((p) => p.state === "Charging" && Number.isFinite(p.ready))
+        .map((p) => p.ready),
+    );
   for (let min = 0; min <= horizon; min++) {
     const now = events.filter((e) => e.min === min);
     for (const e of now)
@@ -270,10 +278,11 @@ export function branch(
       issued.push(p.id);
       p.state = "Away";
       if (ports) {
-        port =
-          Math.max(port, min + Math.ceil(q.wh / 120) + 2) +
+        const port = free.indexOf(Math.min(...free));
+        free[port] =
+          Math.max(free[port], min + Math.ceil(q.wh / 120) + 2) +
           Math.ceil(q.wh / 100);
-        p.ready = port;
+        p.ready = free[port];
         p.target = p.rated;
       }
     }

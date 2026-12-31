@@ -55,3 +55,22 @@ test("two clients, restart, gates, expiry and receipts", () =>
       a.transfer.to,
     );
   }));
+test("drive C150 with two checked windows and three owned exchanges", () =>
+  harness(async ({ read, post }) => {
+    let s = await post(await read(), "reset", { id: "C150" });
+    s = await post(s, "book", { index: 0 });
+    for (const [i, sec] of [7800, 6300, 4500].entries()) {
+      if (i) s = await post(s, "checkin");
+      assert.equal(s.hold.pack, "P" + (i + 1));
+      s = await post(s, "swap", {
+        hold: s.hold.id,
+        scanned: s.hold.pack,
+        returned: i ? "P" + i : "R3",
+      });
+      assert.equal(s.status, 200);
+      s = await post(s, "clock", { sec });
+    }
+    assert.equal(s.receipts.length, 3);
+    assert.equal(s.done, true);
+    assert.equal(s.time, 54600);
+  }));

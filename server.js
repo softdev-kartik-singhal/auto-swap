@@ -349,6 +349,9 @@ function action(s, b) {
       check(
         x &&
           x.station === s.station &&
+          !s.closed.includes(s.station) &&
+          (op !== "checkin" ||
+            (x.owner === s.driver && x.state === "Reserved")) &&
           !gates({ ...x, state: "Ready" }, s.trip, first.wh, s.time).length,
         "Pack blocked",
         409,
@@ -381,6 +384,7 @@ function action(s, b) {
           x.station === s.station &&
           x.state === "Held" &&
           !s.closed.includes(s.station) &&
+          s.time % 86400 >= s.open &&
           s.time % 86400 < s.close &&
           !gates({ ...x, state: "Ready" }, s.trip, h.leg.wh, s.time).length,
         "Recheck failed",
@@ -424,7 +428,17 @@ function action(s, b) {
     default:
       check(false);
   }
-  log(s, op + " " + (id || b.scanned || s.driver));
+  log(
+    s,
+    op +
+      " " +
+      (id || b.scanned || s.driver) +
+      (op === "swap"
+        ? " ← " + b.returned
+        : op === "book"
+          ? " " + [s.hold?.pack, ...s.plan.map((l) => l.id)].join(" ")
+          : ""),
+  );
   return s;
 }
 function transaction(fn) {
