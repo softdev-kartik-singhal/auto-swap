@@ -54,7 +54,41 @@ await harness(async ({ url, read }) => {
     );
     await size(1440, 900, "desk");
     await size(1280, 720, "laptop");
+    const guideNext = async () => {
+      await page.locator(".driver-popover-next-btn").click();
+      await page.waitForTimeout(350);
+    };
+    await click("Start guide");
+    await guideNext();
+    await guideNext();
+    await page.locator(".answers button").first().click();
+    await see("It fits");
+    await page.locator(".answers button").last().click();
+    await see("Correct!");
+    await page.waitForTimeout(400);
+    await page.screenshot({ path: "docs/guide.png" });
+    await page.keyboard.press("Escape");
+    await page.locator(".sense-tour").waitFor({ state: "hidden" });
     await size(390, 844, "mobile");
+    await click("Start guide");
+    for (let i = 0; i < 8; i++) {
+      await page.locator(".sense-tour").waitFor();
+      const box = await page.locator(".sense-tour").boundingBox();
+      assert.ok(
+        box.x >= 0 &&
+          box.x + box.width <= 390 &&
+          box.y >= 0 &&
+          box.y + box.height <= 845,
+        JSON.stringify(box),
+      );
+      await guideNext();
+    }
+    await page.locator(".sense-tour").waitFor({ state: "hidden" });
+    assert.equal((await read()).version, 1);
+    await click("V2 Future demand");
+    await see("Hold pack L");
+    await click("D17 Normal swap");
+    await see("Hold pack B2");
     await page.evaluate(() => {
       navigator.mediaDevices.getUserMedia = async () => {
         throw new DOMException("Camera denied", "NotAllowedError");
@@ -112,7 +146,11 @@ await harness(async ({ url, read }) => {
     await see("Hold pack S");
     await click("Replay");
     await page.locator('[aria-label="First pack"]').waitFor();
+    await click("Start guide");
+    await guideNext();
     await click("Step");
+    await see("Compare the remaining packs");
+    await page.keyboard.press("Escape");
     await see("+5m");
     await size(390, 844, "replay");
     await click("Run 30 paired seeds");
@@ -126,8 +164,16 @@ await harness(async ({ url, read }) => {
       .selectOption({ index: 1 });
     await see("paired futures");
     await click("Operations");
+    await click("Start guide");
+    await see("Trace the network");
+    await page.keyboard.press("Escape");
+    await page.locator(".sense-tour").waitFor({ state: "hidden" });
     await size(390, 844, "network");
     await click("Driver");
+    await click("Start guide");
+    await see("Meet the driver");
+    await page.keyboard.press("Escape");
+    await page.locator(".sense-tour").waitFor({ state: "hidden" });
     await reset("C150");
     await click("Reserve route");
     await see("12:10");

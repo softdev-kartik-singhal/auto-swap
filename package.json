@@ -37,6 +37,7 @@
     "@types/react-dom": "^19.3.0",
     "@zxing/browser": "^0.1.5",
     "@zxing/library": "^0.21.3",
+    "driver.js": "^1.14.0",
     "esbuild": "^0.28.2",
     "lucide-react": "^1.98.0",
     "playwright": "^1.66.1",

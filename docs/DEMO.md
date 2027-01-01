@@ -1,5 +1,9 @@
 # Three minutes at the swap desk
 
+Select **Guide** in any role for a short walkthrough. On the operator desk, ask a judge to answer the [pack challenge](guide.png). Answers leave inventory unchanged. Use Back and Next to navigate or Esc to exit. In Replay, click the highlighted Step button to advance both branches.
+
+The four shortcuts above Trip details reset the shared station after confirmation. Use them to switch scenarios quickly. Keep Demo for clock controls, forecast changes and fault scenarios.
+
 **0:00–0:50 · D17** Open Demo, choose D17 and confirm. Scan ID → Sample scan, or print the linked QR. Ask which pack covers 70 km without spending the only long-range pack. A02 offers 86.64 km, 16.64 above the trip and 2.64 above reserve. Open A03 to see the 100 Wh deficit. Heavy moves the recommendation to A01 because B2 falls short by 36 Wh. Restore Medium. Hold B2, enter B2 and R3, confirm once and show the receipt. The returned pack enters inspection.
 
 **0:50–1:35 · V2** Reset to V2. Expand Decision details. L preserves S for a specialist. Open Replay, select Give S and Step. The same specialist can be served in the other branch. Return to Operator. In Demo change Specialist mix to 25%. S now wins. The mix controls a synthetic forecast.

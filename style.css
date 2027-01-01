@@ -645,3 +645,130 @@ td {
 th {
   background: #eff4f7;
 }
+nav .guide {
+  background: #97f0ce;
+  color: #0a4038;
+  font-weight: 650;
+}
+.tools {
+  gap: 8px;
+}
+.shortcuts {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 7px;
+  margin: 0 0 16px;
+}
+.shortcuts button {
+  background: transparent;
+  color: #46586a;
+  font-weight: 500;
+  padding: 6px;
+  font-size: 13px;
+}
+.shortcuts button[aria-pressed="true"] {
+  background: white;
+  border-color: #16846a;
+  color: #00664e;
+}
+.shortcuts b {
+  font-size: 12px;
+  background: #e4eaf0;
+  padding: 3px 7px;
+  border-radius: 6px;
+}
+.shortcuts button[aria-pressed="true"] b {
+  background: #cdf3e2;
+}
+.driver-popover.sense-tour {
+  font-family: inherit;
+  border-radius: 16px;
+  padding: 21px;
+  box-shadow: 0 16px 55px #00192933;
+  color: #162639;
+  max-width: min(350px, calc(100vw - 28px));
+  min-width: min(280px, 90vw);
+}
+.sense-tour .driver-popover-title {
+  font-size: 19px;
+  line-height: 1.25;
+  letter-spacing: -0.5px;
+  padding-right: 18px;
+}
+.sense-tour .driver-popover-description {
+  font-size: 14px;
+  line-height: 1.5;
+  color: #435569;
+  margin-top: 10px;
+}
+.sense-tour .driver-popover-footer button,
+.sense-tour .answers button {
+  font-size: 13px;
+  font-weight: 600;
+  text-shadow: none;
+  padding: 8px 13px;
+  border: 1px solid #cbd8dc;
+  border-radius: 8px;
+  background: white;
+  min-height: 36px;
+  color: #193748;
+}
+.sense-tour .driver-popover-footer .driver-popover-next-btn,
+.sense-tour .answers [aria-pressed="true"] {
+  background: #007457;
+  color: white;
+  border-color: #007457;
+}
+.sense-tour .driver-popover-progress-text {
+  color: #526474;
+  font-size: 13px;
+}
+.answers {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin: 12px 0;
+}
+@media (max-width: 1080px) {
+  nav {
+    flex-wrap: wrap;
+    height: auto;
+    padding: 10px 0;
+  }
+  .roles {
+    order: 3;
+    width: 100%;
+    justify-content: center;
+  }
+}
+@media (max-width: 760px) {
+  .shortcuts {
+    grid-template-columns: 1fr 1fr;
+  }
+  .tools button {
+    padding: 6px 8px;
+    gap: 5px;
+    font-size: 12px;
+  }
+  .tools .demo svg {
+    display: none;
+  }
+  .tools {
+    gap: 5px;
+  }
+  nav strong {
+    font-size: 16px;
+    gap: 5px;
+  }
+  .logo {
+    width: 28px;
+    height: 28px;
+  }
+  .shortcuts button {
+    font-size: 12px;
+    gap: 6px;
+  }
+  .sense-tour .driver-popover-title {
+    font-size: 17px;
+  }
+}

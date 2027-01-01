@@ -32,7 +32,7 @@ export default function Replay({ s }) {
   const snapshot = archive.find((x) => x.version === version) || s;
   return (
     <>
-      <label>
+      <label className="replay-source">
         Replay source{" "}
         <select value={version} onChange={(e) => select(+e.target.value)}>
           <option value="0">
@@ -140,6 +140,7 @@ function Comparison({ s, d }) {
               {playing ? "Pause" : "Play"}
             </button>
             <button
+              className="step-replay"
               disabled={step >= times.length - 1}
               onClick={() => {
                 play(false);

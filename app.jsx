@@ -27,6 +27,7 @@ import {
   Languages,
 } from "lucide-react";
 import Replay from "./Replay.jsx";
+import Guide from "./Guide.jsx";
 import "./style.css";
 const roles = {
   Operator: LayoutDashboard,
@@ -234,10 +235,13 @@ function App() {
               </button>
             ))}
           </div>
-          <button className="demo" onClick={() => open("Demo")}>
-            <SlidersHorizontal />
-            Demo · {s.name}
-          </button>
+          <div className="row tools">
+            <Guide {...ctx} role={role} dirty={dirty} />
+            <button className="demo" onClick={() => open("Demo")}>
+              <SlidersHorizontal />
+              Demo · {s.name}
+            </button>
+          </div>
         </nav>
       </header>
       <main>
@@ -288,6 +292,35 @@ function App() {
         </div>
         {alert}
         <fieldset disabled={offline || busy}>
+          {s.demo && role === "Operator" && (
+            <div className="shortcuts" role="group" aria-label="Demo scenarios">
+              {Object.entries({
+                D17: "Normal swap",
+                V2: "Future demand",
+                C150: "Long route",
+                W1: "Local wait",
+              }).map(([id, text]) => (
+                <button
+                  key={id}
+                  aria-pressed={id === s.name}
+                  title={fixtures[id]}
+                  onClick={() => {
+                    if (
+                      confirm(
+                        "Reset the shared demo to " +
+                          id +
+                          "? Active reservations will be cleared.",
+                      )
+                    )
+                      act("reset", { id });
+                  }}
+                >
+                  <b>{id}</b>
+                  {text}
+                </button>
+              ))}
+            </div>
+          )}
           {role === "Operations" ? (
             <Operations {...ctx} />
           ) : role === "Replay" ? (
@@ -1015,7 +1048,7 @@ function Operations({ s, act, open }) {
             </details>
           ))}
       </section>
-      <section>
+      <section className="transfer">
         <h2>
           <Box />
           Redistribution review
@@ -1041,7 +1074,7 @@ function Operations({ s, act, open }) {
             </p>
           ))}
       </section>
-      <section>
+      <section className="audit">
         <h2>Audit history</h2>
         {s.events.map((e, i) => (
           <p key={i}>
