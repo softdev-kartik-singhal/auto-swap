@@ -1,5 +1,13 @@
 # Three minutes at the swap desk
 
+## Present all four roles in two minutes
+
+[Start hands-free](http://127.0.0.1:4173/tour?play) or [open the interactive tour](http://127.0.0.1:4173/tour). The **Platform tour** button opens the same presentation from any role. Each chapter uses its own practice data. The live station remains separate and its real-time clock can still advance.
+
+The 13 steps cover check-in, reading the cabinet, range and reserve, a handover, returned-pack inspection, a three-leg booking, a closure, local waiting, stock transfers and a paired comparison. Autoplay advances every nine seconds. Use the chapter tabs or arrow keys to jump, interact with the example to pause and press Esc to return. [Desktop preview](tour.png) · [Mobile preview](tour-mobile.png)
+
+## Explore the live demo
+
 Select **Guide** in any role for a short walkthrough. On the operator desk, ask a judge to answer the [pack challenge](guide.png). Answers leave inventory unchanged. Use Back and Next to navigate or Esc to exit. In Replay, click the highlighted Step button to advance both branches.
 
 The four shortcuts above Trip details reset the shared station after confirmation. Use them to switch scenarios quickly. Keep Demo for clock controls, forecast changes and fault scenarios.

@@ -27,6 +27,7 @@ import {
   Languages,
 } from "lucide-react";
 import Replay from "./Replay.jsx";
+import PlatformTour from "./PlatformTour.jsx";
 import Guide from "./Guide.jsx";
 import "./style.css";
 const roles = {
@@ -117,6 +118,7 @@ function Scanner({ value, set, label, sample }) {
   );
 }
 function App() {
+  const [tour, showTour] = useState(location.pathname === "/tour");
   const [dirty, mark] = useState(false),
     [s, set] = useState(null),
     [role, switchRole] = useState(
@@ -236,6 +238,10 @@ function App() {
             ))}
           </div>
           <div className="row tools">
+            <button className="tour-launch" onClick={() => showTour(true)}>
+              <Zap />
+              Platform tour
+            </button>
             <Guide {...ctx} role={role} dirty={dirty} />
             <button className="demo" onClick={() => open("Demo")}>
               <SlidersHorizontal />
@@ -443,6 +449,19 @@ function App() {
           data only
         </footer>
       </main>
+      {tour && (
+        <PlatformTour
+          auto={
+            location.pathname === "/tour" &&
+            new URLSearchParams(location.search).has("play")
+          }
+          exit={() => {
+            showTour(false);
+            if (location.pathname === "/tour")
+              history.replaceState(null, "", "/");
+          }}
+        />
+      )}
       <dialog ref={dialog} onCancel={() => open("")}>
         <div className="between">
           <h2>{passport ? "Battery passport · " + panel : panel}</h2>

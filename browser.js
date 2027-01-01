@@ -54,6 +54,56 @@ await harness(async ({ url, read }) => {
     );
     await size(1440, 900, "desk");
     await size(1280, 720, "laptop");
+    async function present(mobile) {
+      const before = await read();
+      await click("Platform tour");
+      const tour = page.getByRole("dialog", { name: "Platform tour" });
+      const next = () => tour.locator(".pt-next").click();
+      await click("Autoplay");
+      await click("Pause");
+      await next();
+      await tour.locator(".pt-packs button").nth(2).click();
+      await see("100 Wh short of the requirement");
+      await next();
+      await tour.getByRole("button", { name: "Heavy" }).click();
+      await tour.getByText("107.69 km", { exact: true }).waitFor();
+      await page.screenshot({
+        path: "docs/tour" + (mobile ? "-mobile" : "") + ".png",
+      });
+      await next();
+      await click("Sample scan · Outgoing B1");
+      await click("Sample scan · Return R3");
+      await next();
+      await see("Issued B1");
+      await tour.getByText("Advance to", { exact: false }).click();
+      await tour.getByText(/R3 · Charging/).waitFor();
+      await next();
+      await tour.getByText("150 km", { exact: false }).first().waitFor();
+      await next();
+      await click("Close station B");
+      await see("All holds released");
+      await next();
+      await click("Join waitlist");
+      await click("Advance 7 minutes");
+      await see("Pack W ready");
+      await next();
+      await next();
+      await click("Advance 15 minutes");
+      await see("arrived at station");
+      await next();
+      await tour.getByLabel("Specialist demand").fill("25");
+      await see("Choose S now");
+      await next();
+      await see("Specialist waits");
+      await see("Served by S");
+      await next();
+      await see("All three engines");
+      assert.ok(await tour.evaluate((el) => el.scrollWidth <= el.clientWidth));
+      await next();
+      await tour.waitFor({ state: "hidden" });
+      assert.equal((await read()).version, before.version);
+    }
+    await present(false);
     const guideNext = async () => {
       await page.locator(".driver-popover-next-btn").click();
       await page.waitForTimeout(350);
@@ -125,6 +175,7 @@ await harness(async ({ url, read }) => {
     await click("Medium");
     await click("Hold pack B2");
     await see("Outgoing ID");
+    await present(true);
     await page.reload();
     await see("Outgoing ID");
     await page.getByLabel("Outgoing ID", { exact: true }).fill("B2");
@@ -191,6 +242,21 @@ await harness(async ({ url, read }) => {
     await click("Operator");
     await reset("D17");
     await see("Hold pack B2");
+    await page.clock.install();
+    await page.goto(url + "/tour?play");
+    await page.getByRole("button", { name: "Pause", exact: true }).waitFor();
+    for (let j = 1; j <= 12; j++) {
+      await page.clock.fastForward(9100);
+      await page
+        .locator(".pt-copy .kicker")
+        .filter({ hasText: j + 1 + " of 13" })
+        .waitFor();
+      await page.clock.fastForward(5600);
+      if (j === 7) await see("Pack W ready");
+      if (j === 9) await see("arrived at station");
+      if (j === 10) await see("Choose S now");
+    }
+    await page.keyboard.press("Escape");
     assert.deepEqual(errors, []);
     console.log("Browser rehearsal passed");
   } finally {
